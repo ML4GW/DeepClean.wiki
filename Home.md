@@ -6,3 +6,5 @@ Here you can find information about
 - [how the code in this repo works](no link yet)
 - [important outstanding questions](no link yet)
 - [how you can contribute to solving them!](no link yet)
+
+If all you want is information about how to install or run any of the code in this repo, consult the [README](../README.md)
