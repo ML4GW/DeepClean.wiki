@@ -1,5 +1,4 @@
-# Training DeepClean
-## The problem statement
+# The problem statement
 The process DeepClean is tasked with modelling is fundamentally a sequence-to-sequence problem: given a timeseries of witness channel observations, what is the timeseries of noise I expect to observe in the gravitational wave strain channel?
 Unfortunately for us, we can only get our hands on observations from the witness channel timeseries!
 For if we knew which parts of the observed strain were caused by noise and which parts were caused by honest-to-goodness gravitational wave events, we wouldn't need to be here in the first place.
@@ -8,7 +7,7 @@ The DeepClean training procedure gets around this by taking advantage of a simpl
 By the time they reach Earth, gravitational waves are so small that their effect on the environmental conditions that our witness sensors monitor is more or less negligible.
 Therefore, if we try to regress from the witness channels to the strain channel, our model will only be able to encode information about the noise component of the strain channel, leaving the astrophysical signal untouched (if it's trained well anyway).
 
-## The architecture
+# The architecture
 Of course, I don't need the entire (for our purposes infinite) timeseries of witnesses to make predictions _right now_: presumably there is some relatively small window over which witnessed samples are informative about the observed noise.
 So DeepClean takes as input fixed length **kernels** of data, amounting to small snapshots of the timeseries at different moments in time, and attempts to predict the noise observed at the same snapshot in the strain channel.
 How _long_ of a kernel you need, and whether that kernel needs to be the same size during both training and inference, is an open question that we'll address in more detail in a bit.
@@ -21,7 +20,7 @@ This is good for us because, for reasons that I promise I'll get to, it's often 
 That said, there are good reasons to believe DeepClean might be _too_ local in the information it encodes (see the [open questions section](no link yet) for more).
 However, it seems to perform well enough on the problem at hand that we're willing to live with it for now.
 
-## The data
+# The data
 While we've already discussed what the timeseries DeepClean operates on represent, there still remains the practical question of _specifically_ which part of this timeseries is used to train it, and how does DeepClean ingest it.
 DeepClean can be trained on any stretch of time with more than a few hundred seconds of valid data to learn from.
 The longer the stretch, the more data DeepClean has to learn from, but in return the longer training takes and the more memory is required.
@@ -39,7 +38,7 @@ Understanding this tradeoff more thoroughly is one of the important [open questi
 Another important [open question](../issues/28) around this sampling scheme is that at present, this sampling happens [sequentially](../blob/main/libs/trainer/deepclean/trainer/trainer.py#L271).
 As noted in the linked issue, this is strange enough that it warrants serious study on its own.
 
-## The loss function
+# The loss function
 So we have a network architecture, some data to optimize it on, a rough idea of what we'd like to optimize it to do ("produce good estimates of witnessed noise in the strain channel"), and a rough idea of _how_ we'd like it to do that ("reconstruct the strain channel from the witness channels").
 
 The obvious first choice for any regression task is to optimize the mean squared error (MSE) between the raw strain at each timestep `h[t]` and DeepClean's noise estimate at each timestep `h_hat[t]`:
