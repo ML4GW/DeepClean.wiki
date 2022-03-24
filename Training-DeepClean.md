@@ -5,7 +5,7 @@ Unfortunately for us, we can only get our hands on observations from the witness
 For if we knew which parts of the observed strain were caused by noise and which parts were caused by honest-to-goodness gravitational wave events, we wouldn't need to be here in the first place.
 
 The DeepClean training procedure gets around this by taking advantage of a simple physical fact that most **noise regression** algorithms rely on: the witness channels are only correlated, or **coupled**, with the _noisy component_ of the strain channel.
-Gravitational waves are so small by the time they reach Earth, their effect on the environmental conditions our witnesses monitor is more or less negligible.
+By the time they reach Earth, gravitational waves are so small that their effect on the environmental conditions that our witness sensors monitor is more or less negligible.
 Therefore, if we try to regress from the witness channels to the strain channel, our model will only be able to encode information about the noise component of the strain channel, leaving the astrophysical signal untouched (if it's trained well anyway).
 
 ## The architecture
