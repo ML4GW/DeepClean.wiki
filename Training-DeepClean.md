@@ -17,7 +17,7 @@ But you might imagine that it depends pretty heavily on what kind of information
 So we need a network architecture that can efficiently model short-term correlations in a longer-term timeseries.
 The architecture-of-choice for the moment for achieving this is a 1-dimensional [convolutional autoencoder](../blob/main/libs/architectures/deepclean/architectures/convolutional_autoencoder.py), which uses 1D convolutions to map the kernels of witness timeseries to a latent vector, then transposed convolutions to map that latent vector back to a single kernel of the same length as the inputs.
 This architecture has the benefit of being _invariant_ with respect to the length of the input kernel: it encodes purely local information between the output and the inputs, and so (down to a limit) we can feed in kernels of any size and not lose any performance.
-This is good for us because, for reasons that I promise I'm about to get to, it's often useful to use kernel lengths at training time that are much longer than those we might need during inference.
+This is good for us because, for reasons that I promise I'll get to, it's often useful to use kernel lengths at training time that are much longer than those we might need during inference.
 That said, there are good reasons to believe DeepClean might be _too_ local in the information it encodes (see the [open questions section](no link yet) for more).
 However, it seems to perform well enough on the problem at hand that we're willing to live with it for now.
 
@@ -26,17 +26,18 @@ While we've already discussed what the timeseries DeepClean operates on represen
 DeepClean can be trained on any stretch of time with more than a few hundred seconds of valid data to learn from.
 The longer the stretch, the more data DeepClean has to learn from, but in return the longer training takes and the more memory is required.
 We typically find that for our application ~2000s of data (training and validation) is sufficient to get DeepClean to fit well in a reasonable amount of time, while allowing us to keep all of the data on the GPU in-memory to make data loading faster.
-Typically in pratice, data from the requested stretch is read from NDS2 archives and cached locally for later use, with some fraction of the end of the segment reserved for validation.
+Typically [in pratice](../blob/main/projects/sandbox/train/train/data_utils.py#L83), data from the requested stretch is read from NDS2 archives and cached locally for later use, with some fraction of the end of the segment reserved for validation.
 
 Once the data is loaded into memory, all channels are resampled to the same rate so that we can form the nice, even, rectangular tensors that deep learning libraries love so much.
-Each channel is normalized to have 0 mean and unit variance (see the discussion in [issue #20](../issues/20)), and filtering is applied to the strain channel to optimize the network on just those frequency components believed to be witnessed by the... well, witnesses (if I were trying to sound prestigious I would describe this filtering step as using physical priors to regularize optimization).
+Each channel is normalized to have 0 mean and unit variance (see the discussion in [issue #20](../issues/20)), and filtering is applied to the strain channel to optimize the network on just those frequency components believed to be witnessed by the... well, witnesses (if I were trying to sound prestigious I would describe this filtering step as "using physical priors to regularize optimization").
 
 At data loading time, kernels are sampled from the in-memory timeseries at some fixed stride (i.e. not _every_ possible snapshot will end up as an input kernel, unless the stride is 1).
 How large of a stride to use is another tradeoff between training time and quality of fit.
 Smaller strides create more "samples" for the network to learn from, but at small strides those samples are highly redundant and don't provide much new information, so we just increase processing time without adding more information.
 Understanding this tradeoff more thoroughly is one of the important [open questions](no link yet) we'd like to address.
 
-Another important [open question](no link yet) around this sampling scheme is that at present, this sampling happens sequentially, there is no random shuffling at training time.
+Another important [open question](no link yet) around this sampling scheme is that at present, this sampling happens sequentially.
+There is [no random shuffling at training time](../blob/main/libs/trainer/deepclean/trainer/trainer.py#L271).
 Why? Well it empirically seems to produce better results.
 However, this goes against quite a bit of neural network training intuition.
 To understand why, you can imagine each _batch_ as its own sort of "meta-sample" used for optimization, composed of smaller individual samples whose individual information contributions are averaged during the computation of the gradient for backpropagation.
@@ -70,7 +71,7 @@ Considered from a purely machine learning perspective, you might think of this l
 Considered from another physical perspective (and the one that initially motivated its use), you can think of this loss function as downweighting each frequency component's contribution to the MSE by its power in the raw spectrum.
 Because different noise sources can contribute to the witnessed noise by different orders of magnitude, this has the effect of optimizing more evenly over all the relevant frequency components, not just those with particularly strong signatures in the raw strain.
 
-In practice, this loss function is calculated by using a Torch implementation of the [Welch transform](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html) to estimate the power spectral density (whether you optimize the PSD or ASD is an input parameter to the training function).
+In practice, this loss function is calculated by using a [Torch implementation](../blob/main/libs/trainer/deepclean/trainer/criterion.py#L9-L84) of the [Welch transform](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html) to estimate the power spectral density (whether you optimize the PSD or ASD is an input parameter to the training function).
 _This_, finally, is why it's useful to use longer kernels during training than might be necessary or practical at inference time: longer kernels mean we can take longer FFTs and more FFTs to estimate this PSD, giving us better frequency resolution and more stable PSD estimates respectively.
 I don't think we want to be taking FFTs much shorter than we're doing now (we're using 2 seconds, which amounts to a frequency resolution of 1Hz), but how _many_ of these we need in order to get good enough PSD estimates to learn from is a good [open question](no link yet).
 
