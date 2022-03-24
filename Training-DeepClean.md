@@ -1,8 +1,8 @@
 # Training DeepClean
 ## The problem statement
 The process DeepClean is tasked with modelling is fundamentally a sequence-to-sequence problem: given a timeseries of witness channel observations, what is the timeseries of noise I expect to observe in the gravitational wave strain channel?
-Unfortunately, we can only get our hands on the witness channel observations!
-If we knew which parts of the strain we observed was noise and which parts were honest-to-goodness gravitational wave events, we wouldn't be here in the first place.
+Unfortunately for us, we can only get our hands on observations from the witness channel timeseries!
+For if we knew which parts of the observed strain were caused by noise and which parts were caused by honest-to-goodness gravitational wave events, we wouldn't need to be here in the first place.
 
 The DeepClean training procedure gets around this by taking advantage of a simple physical fact that most **noise regression** algorithms rely on: the witness channels are only correlated, or **coupled**, with the _noisy component_ of the strain channel.
 Gravitational waves are so small by the time they reach Earth, their effect on the environmental conditions our witnesses monitor is more or less negligible.
