@@ -1,4 +1,4 @@
-Welcome to the DeepClean wiki!
+Welcome to the wiki for DeepClean! Based on the paper [Noise Reduction in Gravitational-wave Data via Deep Learning](https://arxiv.org/abs/2005.06534)
 
 Here you can find information about
 - [the DeepClean processing pipeline](no link yet)
