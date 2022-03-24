@@ -59,7 +59,7 @@ In this notation then, the loss function is
 
 But is this how we're going to measure DeepClean's success in production?
 Will we report DeepClean's validation MSE to researchers performing astrophysical searches and expect them to be able to map that to some meaningful increase in the sensitivity of their searches?
-If not, and if there does exist a scalar quantity of physical significance that we can estimate via differentiable functions, why don't we use _that_ as our loss function and optimize it directly via training?
+If not, and if there does exist a scalar quantity of physical significance that we can estimate via differentiable functions, why don't we use _that_ as our loss function and optimize it directly via gradient descent?
 
 Since gravitational wave events tend to reveal themselves via their frequency signatures, IGWN scientists tend to think of signals in terms of their spectrum.
 This suggests that one good candidate for a scalar quantity to optimize is the average ASD ratio (**ASDR**), the ratio between the amplitude spectral density of the **cleaned** strain (the raw strain minus DeepClean's noise estimate) and that of the raw strain in _frequency_ space.
