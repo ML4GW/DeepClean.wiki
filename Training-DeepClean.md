@@ -6,7 +6,7 @@ If we knew which parts of the strain we observed was noise and which parts were 
 
 The DeepClean training procedure gets around this by taking advantage of a simple physical fact that most **noise regression** algorithms rely on: the witness channels are only correlated, or **coupled**, with the _noisy component_ of the strain channel.
 Gravitational waves are so small by the time they reach Earth, their effect on the environmental conditions our witnesses monitor is more or less negligible.
-Therefore, if we try to regress from the witness channels to the strain channel, our model will only be able to encode information the noise component of the strain channel, leaving the astrophysical signal untouched (if it's trained well anyway).
+Therefore, if we try to regress from the witness channels to the strain channel, our model will only be able to encode information about the noise component of the strain channel, leaving the astrophysical signal untouched (if it's trained well anyway).
 
 ## The architecture
 Of course, I don't need the entire (for our purposes infinite) timeseries of witnesses to make predictions _right now_: presumably there is some relatively small window over which witnessed samples are informative about the observed noise.
@@ -15,7 +15,7 @@ How _long_ of a kernel you need, and whether that kernel needs to be the same si
 But you might imagine that it depends pretty heavily on what kind of information is contained in your witness channels (though there are other considerations that will become clear shortly).
 
 So we need a network architecture that can efficiently model short-term correlations in a longer-term timeseries.
-The architecture-of-choice for the moment for achieving this is a 1-dimensional convolutional autoencoder, which uses 1D convolutions to map the kernels of witness timeseries to a latent vector, then transposed convolutions to map that latent vector back to a single kernel of the same length as the inputs.
+The architecture-of-choice for the moment for achieving this is a 1-dimensional [convolutional autoencoder](../blob/main/libs/architectures/deepclean/architectures/convolutional_autoencoder.py), which uses 1D convolutions to map the kernels of witness timeseries to a latent vector, then transposed convolutions to map that latent vector back to a single kernel of the same length as the inputs.
 This architecture has the benefit of being _invariant_ with respect to the length of the input kernel: it encodes purely local information between the output and the inputs, and so (down to a limit) we can feed in kernels of any size and not lose any performance.
 This is good for us because, for reasons that I promise I'm about to get to, it's often useful to use kernel lengths at training time that are much longer than those we might need during inference.
 That said, there are good reasons to believe DeepClean might be _too_ local in the information it encodes (see the [open questions section](no link yet) for more).
